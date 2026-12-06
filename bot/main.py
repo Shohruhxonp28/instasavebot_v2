@@ -29,6 +29,36 @@ except Exception as e:
     logging.warning("static_ffmpeg initialization skipped or failed: %s", e)
 
 
+async def _keep_alive(url: str, interval: int = 600) -> None:
+    from aiohttp import ClientSession, ClientTimeout
+
+    async with ClientSession(timeout=ClientTimeout(total=20)) as session:
+        while True:
+            await asyncio.sleep(interval)
+            try:
+                async with session.get(url) as resp:
+                    logging.debug("Keep-alive ping %s -> %s", url, resp.status)
+            except Exception as e:
+                logging.warning("Keep-alive ping failed: %s", e)
+
+
+def _log_environment() -> None:
+    """Print what the downloader can use, to make server problems easy to spot."""
+    import shutil
+    import yt_dlp
+    from bot.services.ytdlp_common import get_cookies_path, YT_PROXY
+    from bot.services.audio import get_ffmpeg_bin
+
+    logging.info("yt-dlp version: %s", yt_dlp.version.__version__)
+    logging.info("ffmpeg: %s", get_ffmpeg_bin())
+    logging.info(
+        "JS runtime for YouTube: %s",
+        ", ".join(r for r in ("node", "deno", "bun") if shutil.which(r)) or "NOT FOUND",
+    )
+    logging.info("cookies: %s", "found" if get_cookies_path() else "not set")
+    logging.info("YouTube proxy: %s", "set" if YT_PROXY else "not set")
+
+
 async def main():
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN is not set. Please configure it in your .env file.")
@@ -72,9 +102,21 @@ async def main():
         await site.start()
         
         logging.info(f"Dummy web server started on port {port}")
-        
+
+        _log_environment()
+
+        # Render free instances fall asleep after 15 min without HTTP traffic,
+        # and the first message after that waits ~1 minute for a cold start.
+        # Pinging our own public URL keeps the instance awake.
+        keepalive_task = None
+        self_url = os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("KEEPALIVE_URL")
+        if self_url and os.environ.get("KEEPALIVE", "1") != "0":
+            keepalive_task = asyncio.create_task(_keep_alive(self_url))
+
         # Wait for the bot polling task
         await polling_task
+        if keepalive_task:
+            keepalive_task.cancel()
     finally:
         await close_db()
         await bot.session.close()

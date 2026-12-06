@@ -144,8 +144,8 @@ ACR_ACCESS_KEY=sizning_access_key
 ACR_ACCESS_SECRET=sizning_access_secret
 
 # Instagram hisob ma'lumotlari (yopiq/yosh chegarasi bor postlar uchun)
-INSTAGRAM_USERNAME=uzbekchakinolarx
-INSTAGRAM_PASSWORD=S14159265s
+INSTAGRAM_USERNAME=
+INSTAGRAM_PASSWORD=
 
 # Ma'lumotlar bazasi fayli
 DB_PATH=bot_database.db
@@ -223,6 +223,30 @@ python3 -m bot.main
   npm start
   ```
   Standart holda `http://localhost:3000` portida ishga tushadi.
+
+---
+
+## 🎵 Qo'shiq qidirish
+
+- Botga oddiy matn yuboring (masalan `Shahzoda yor yor`) — bot 8 ta natija chiqaradi, raqamni bosgansiz to'liq qo'shiq keladi.
+- Video ostidagi **📥 Qo'shiqni yuklab olish** tugmasi: musiqa Shazam orqali aniqlanadi va qo'shiqning **to'liq versiyasi** (YouTube, bo'lmasa SoundCloud) yuboriladi.
+
+---
+
+## ☁️ Render'da YouTube xatosi: "Sign in to confirm you're not a bot"
+
+YouTube Render kabi bulutli serverlarning IP manzillarini bloklaydi. Yechim:
+
+1. **Cookies (tavsiya etiladi)**: YouTube'ga alohida (asosiy bo'lmagan) akkaunt bilan kiring, brauzerning
+   *Get cookies.txt LOCALLY* kengaytmasi bilan `youtube.com` cookie'larini `cookies.txt` qilib eksport qiling.
+   Render → Service → **Environment → Secret Files** → fayl nomi `cookies.txt`, ichiga faylni joylang.
+   Bot uni `/etc/secrets/cookies.txt` dan o'zi oladi.
+2. **Proxy**: rezident proxy bo'lsa, `YT_PROXY=http://user:pass@host:port` qo'shing (faqat YouTube uchun ishlatiladi).
+3. yt-dlp ni yangilab turing: Render'da **Manual Deploy → Clear build cache & deploy**.
+
+Bot ishga tushganda logda nimalar topilgani yoziladi: `yt-dlp version`, `JS runtime`, `cookies`, `YouTube proxy`.
+
+> Eslatma: Instagram cookie'lari eskirsa Instagram `401 Unauthorized` beradi, shuning uchun bot Instagram'ni avval cookie'siz yuklaydi.
 
 ---
 

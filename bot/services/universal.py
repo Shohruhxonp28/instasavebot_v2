@@ -58,7 +58,7 @@ def call_universal_downloader(url: str, platform: str | None = None) -> dict | N
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            timeout=40,
+            timeout=25,
         )
         if proc.returncode == 0 and proc.stdout:
             data = json.loads(proc.stdout.strip())
@@ -72,6 +72,32 @@ def call_universal_downloader(url: str, platform: str | None = None) -> dict | N
         return None
 
 
+def download_hls_stream(m3u8_url: str) -> str:
+    """Convert and download an HLS m3u8 stream to an MP4 video file using ffmpeg."""
+    import uuid
+    from bot.services.audio import get_ffmpeg_bin
+    ffmpeg_bin = get_ffmpeg_bin()
+    file_id = str(uuid.uuid4())
+    file_path = os.path.join(DOWNLOADS_DIR, f"{file_id}.mp4")
+    cmd = [
+        ffmpeg_bin,
+        "-y",
+        "-user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "-i", m3u8_url,
+        "-c", "copy",
+        "-bsf:a", "aac_adtstoasc",
+        "-movflags", "+faststart",
+        file_path,
+    ]
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
+        if proc.returncode == 0 and os.path.exists(file_path) and os.path.getsize(file_path) > 0:
+            return file_path
+    except Exception as e:
+        logger.warning("HLS ffmpeg download failed: %s", e)
+    raise Exception("Failed to convert HLS stream to MP4.")
+
+
 def download_remote_file(
     url: str,
     preferred_ext: str | None = None,
@@ -80,6 +106,13 @@ def download_remote_file(
     """Download a direct remote file to the downloads directory with automatic Content-Type detection."""
     import uuid
     import requests
+
+    if ".m3u8" in url.lower():
+        try:
+            hls_path = download_hls_stream(url)
+            return hls_path, "video"
+        except Exception:
+            pass
 
     file_id = str(uuid.uuid4())
     headers = {
@@ -118,7 +151,7 @@ def download_remote_file(
     total_bytes = 0
 
     with open(file_path, "wb") as f:
-        for chunk in resp.iter_content(chunk_size=8192):
+        for chunk in resp.iter_content(chunk_size=256 * 1024):
             if chunk:
                 total_bytes += len(chunk)
                 if total_bytes > max_bytes:
@@ -156,6 +189,35 @@ def download_remote_file(
     return file_path, media_type
 
 
+def _is_valid_http_url(url: str) -> bool:
+    """Reject broken links such as 'https://snapsave.app&dl=1'."""
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    host = parsed.hostname or ""
+    return parsed.scheme in ("http", "https") and "." in host and "&" not in parsed.netloc
+
+
+def _snapsave_media_key(url: str) -> str:
+    """Snapsave links carry a JWT whose payload holds the real CDN file URL."""
+    import base64
+    import re
+
+    m = re.search(r"token=([\w-]+)\.([\w-]+)\.", url)
+    if m:
+        try:
+            payload = m.group(2) + "=" * (-len(m.group(2)) % 4)
+            real = json.loads(base64.urlsafe_b64decode(payload)).get("url") or ""
+            if real:
+                return real.split("?")[0]
+        except Exception:
+            pass
+    return url
+
+
 def parse_and_download_universal(resp_data: dict) -> list[UniversalMediaItem]:
     """
     Parse the JSON result returned by universalDownloader and download the actual media files.
@@ -180,12 +242,18 @@ def parse_and_download_universal(resp_data: dict) -> list[UniversalMediaItem]:
         elif isinstance(data, list):
             items_list = data
 
+        seen: set[str] = set()
         for entry in items_list:
             if not isinstance(entry, dict):
                 continue
             media_url = entry.get("url") or entry.get("download_url") or entry.get("video")
-            if not media_url:
+            if not media_url or not _is_valid_http_url(media_url):
                 continue
+            # Snapsave repeats the same file once per quality: skip duplicates
+            key = _snapsave_media_key(media_url)
+            if key in seen:
+                continue
+            seen.add(key)
 
             try:
                 fpath, mtype = download_remote_file(media_url)
