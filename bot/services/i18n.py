@@ -51,6 +51,7 @@ TEXTS = {
             "• Spotify & SoundCloud\n"
             "• Snapchat & CapCut\n"
             "• TeraBox, Reddit, Dailymotion, Tumblr, LinkedIn, Bluesky, Kuaishou\n\n"
+            "🎵 <b>Qo'shiq qidirish:</b> qo'shiq yoki ijrochi nomini yozing — to'liq versiyasini topib beraman!\n\n"
             "💡 <i>Boshlash uchun havolani yuboring!</i>\n"
             "🌐 <i>Tilni o'zgartirish: /lang</i>"
         ),
@@ -69,6 +70,7 @@ TEXTS = {
             "• Spotify & SoundCloud\n"
             "• Snapchat & CapCut\n"
             "• TeraBox, Reddit, Dailymotion, Tumblr, LinkedIn, Bluesky, Kuaishou\n\n"
+            "🎵 <b>Поиск музыки:</b> напишите название песни или исполнителя — найду полную версию!\n\n"
             "💡 <i>Отправьте ссылку, чтобы начать!</i>\n"
             "🌐 <i>Сменить язык: /lang</i>"
         ),
@@ -87,6 +89,7 @@ TEXTS = {
             "• Spotify & SoundCloud\n"
             "• Snapchat & CapCut\n"
             "• TeraBox, Reddit, Dailymotion, Tumblr, LinkedIn, Bluesky, Kuaishou\n\n"
+            "🎵 <b>Music search:</b> type a song or artist name and I'll find the full track!\n\n"
             "💡 <i>Just paste a link to get started!</i>\n"
             "🌐 <i>Change language: /lang</i>"
         ),
@@ -215,6 +218,76 @@ TEXTS = {
         "uz": "🎬 @{bot_username} orqali yuklab olindi",
         "ru": "🎬 Скачано с помощью @{bot_username}",
         "en": "🎬 Downloaded via @{bot_username}",
+    },
+    "media_searching": {
+        "uz": "🔍 <b>Mediadagi musiqa aniqlanmoqda (Shazam)...</b>",
+        "ru": "🔍 <b>Распознавание музыки из медиа (Shazam)...</b>",
+        "en": "🔍 <b>Identifying music from media (Shazam)...</b>",
+    },
+    "media_not_found": {
+        "uz": "😔 Ushbu mediada hech qanday musiqa aniqlanmadi.",
+        "ru": "😔 В этом медиа не удалось распознать музыку.",
+        "en": "😔 No music could be identified in this media.",
+    },
+    "extract_track_btn": {
+        "uz": "🎵 Videodan audioni ajratish",
+        "ru": "🎵 Извлечь аудио из видео",
+        "en": "🎵 Extract audio from video",
+    },
+    "shazam_searching": {
+        "uz": "🔍 <b>Shazam havolasidagi qo'shiq qidirilmoqda...</b>",
+        "ru": "🔍 <b>Поиск трека по ссылке Shazam...</b>",
+        "en": "🔍 <b>Searching track from Shazam link...</b>",
+    },
+    "audio_searching_short": {
+        "uz": "🔍 Qo'shiq qidirilmoqda...",
+        "ru": "🔍 Ищем музыку...",
+        "en": "🔍 Searching for the song...",
+    },
+    "audio_not_full": {
+        "uz": "🎵 To'liq versiyasi topilmadi, videodagi audio yuborildi.\n\n🎬 @{bot_username}",
+        "ru": "🎵 Полная версия не найдена, отправлено аудио из видео.\n\n🎬 @{bot_username}",
+        "en": "🎵 Full version not found, sending the video's audio.\n\n🎬 @{bot_username}",
+    },
+    "song_query_short": {
+        "uz": "✍️ Qo'shiq nomini yoki ijrochini yozing (kamida 2 harf).",
+        "ru": "✍️ Напишите название песни или исполнителя (минимум 2 буквы).",
+        "en": "✍️ Type a song or artist name (at least 2 letters).",
+    },
+    "song_searching": {
+        "uz": "🔎 <b>«{query}»</b> qidirilmoqda...",
+        "ru": "🔎 Ищем <b>«{query}»</b>...",
+        "en": "🔎 Searching <b>«{query}»</b>...",
+    },
+    "song_results_header": {
+        "uz": "🎵 <b>«{query}»</b> bo'yicha natijalar:\n<i>Kerakli raqamni bosing</i>",
+        "ru": "🎵 Результаты по запросу <b>«{query}»</b>:\n<i>Нажмите на номер</i>",
+        "en": "🎵 Results for <b>«{query}»</b>:\n<i>Tap a number</i>",
+    },
+    "song_not_found": {
+        "uz": "😔 <b>«{query}»</b> bo'yicha hech narsa topilmadi. Nomini boshqacha yozib ko'ring.",
+        "ru": "😔 По запросу <b>«{query}»</b> ничего не найдено. Попробуйте написать иначе.",
+        "en": "😔 Nothing found for <b>«{query}»</b>. Try a different spelling.",
+    },
+    "song_downloading_short": {
+        "uz": "📥 Yuklanmoqda...",
+        "ru": "📥 Загрузка...",
+        "en": "📥 Downloading...",
+    },
+    "song_downloading": {
+        "uz": "📥 <b>{name}</b>\nyuklanmoqda...",
+        "ru": "📥 <b>{name}</b>\nзагружается...",
+        "en": "📥 <b>{name}</b>\ndownloading...",
+    },
+    "song_download_error": {
+        "uz": "😔 Qo'shiqni yuklab bo'lmadi. Boshqa natijani tanlang yoki keyinroq urinib ko'ring.",
+        "ru": "😔 Не удалось скачать песню. Выберите другой результат или попробуйте позже.",
+        "en": "😔 Could not download the song. Pick another result or try later.",
+    },
+    "search_expired": {
+        "uz": "⚠️ Qidiruv eskirgan, qo'shiq nomini qaytadan yozing.",
+        "ru": "⚠️ Поиск устарел, напишите название ещё раз.",
+        "en": "⚠️ This search expired, please type the name again.",
     },
 }
 
