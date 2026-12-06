@@ -21,3 +21,7 @@ python_installer.exe
 # Node
 node_modules/
 universalDownloader/node_modules/
+
+# Secrets (cookies are set on the server: Render Secret File / COOKIES_B64)
+cookies.txt
+*.cookies.txt
